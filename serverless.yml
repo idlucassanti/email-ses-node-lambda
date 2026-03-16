@@ -1,19 +1,31 @@
 # "org" ensures this Service is used with the correct Serverless Framework Access Key.
-org: ecovozia
+# org: ecovozia
 # "service" is the name of this project. This will also be added to your AWS resource names.
 service: email-ses-node-aws-lambda
 
 provider:
   name: aws
   runtime: nodejs20.x
+  architecture: arm64
+  region: sa-east-1
   # Uncomment to easily set up a custom domain. Read the docs for more details:
   # https://www.serverless.com/framework/docs/providers/aws/guide/domains
   # domain: api.example.com
 
+  build:
+    esbuild:
+      # The esbuild configuration options are passed as-is to esbuild. Read the docs for more details:
+      # https://www.serverless.com/framework/docs/providers/aws/guide/building-with-esbuild
+      minify: true
+      bundle: true
+      sourcemap: false
+      exclude:
+        - 'aws-sdk' # AWS SDK is available in the Lambda runtime, so it's best to exclude it from the bundle
+
 functions:
-  hello:
-    handler: handler.hello
+  sendMail:
+    handler: src/functions/sendMail.handler
     events:
       - httpApi:
-          path: /
-          method: get
+          path: /send
+          method: POST
